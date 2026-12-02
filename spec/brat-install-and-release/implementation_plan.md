@@ -35,7 +35,7 @@ Documents how to install this fork's plugin through BRAT (Beta Reviewers Auto-up
 ### Release
 
 #### [MODIFY] `package.json`, `manifest.json`, `versions.json`, `CHANGELOG.md`; [NEW] `RELEASE_NOTES.md`
-- [ ] **TASK-2:** Run the `prepare-release` skill: derive the bump from Conventional Commits since `2.3.11` (expected 2.4.0), bump `version` in `package.json` and `manifest.json`, add the `versions.json` entry from Open Question 1, finalize `CHANGELOG.md` through `standard-version`, and write `RELEASE_NOTES.md`. The release commit uses the repo's configured message, `Version history diff: 2.4.0`.
+- [x] **TASK-2:** Run the `prepare-release` skill: derive the bump from Conventional Commits since `2.3.11` (expected 2.4.0), bump `version` in `package.json` and `manifest.json`, add the `versions.json` entry from Open Question 1, finalize `CHANGELOG.md` through `standard-version`, and write `RELEASE_NOTES.md`. The release commit uses the repo's configured message, `Version history diff: 2.4.0`.
 
 #### Publish
 - [ ] **TASK-3:** After a final scan of the outgoing commits and diffs for private details and a check that `git config user.email` is the GitHub noreply address, push `main` and tag `2.4.0` to `origin`, then confirm the workflow run succeeds and the release has `main.js`, `manifest.json` and `styles.css` attached.

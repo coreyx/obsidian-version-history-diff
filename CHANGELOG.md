@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.4.0](https://github.com/coreyx/obsidian-version-history-diff/compare/2.3.11...2.4.0) (2026-12-02)
+
+
+### Features
+
+* add ribbon icon for the Git diff view ([8bb1420](https://github.com/coreyx/obsidian-version-history-diff/commit/8bb14202212dea700843ad2d8169328fa307cdf9))
+
 ### [2.3.11](https://github.com/kometenstaub/obsidian-version-history-diff/compare/2.3.10...2.3.11) (2026-09-03)
 
 
