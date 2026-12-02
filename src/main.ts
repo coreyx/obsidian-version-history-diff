@@ -7,6 +7,9 @@ import RecoveryDiffView from './recovery_diff_view';
 import GitDiffView from './git_diff_view';
 import { clampFractions, DEFAULT_PANE_FRACTION } from './pane_sizing';
 
+/** The settings keys that switch the three ribbon icons on and off. */
+export type RibbonKey = 'ribbonGit' | 'ribbonSync' | 'ribbonRecovery';
+
 const DEFAULT_SETTINGS: OpenSyncHistorySettings = {
 	//context: '3',
 	diffStyle: 'word',
@@ -31,6 +34,41 @@ export default class OpenSyncHistoryPlugin extends Plugin {
 		newCommand.name = 'Version history diff: ' + commandName;
 		return newCommand;
 	};
+
+	/**
+	 * Whether the vault is a Git repository that Obsidian Git can work with.
+	 * Obsidian Git has to be enabled; its gitReady flag says it found a
+	 * repository, but it is still false while the plugin starts up, so a .git
+	 * folder at the vault root counts as well.
+	 */
+	async isGitRepo(): Promise<boolean> {
+		const git = this.app.plugins.plugins['obsidian-git'];
+		if (!git) {
+			return false;
+		}
+		return (
+			git.gitReady === true ||
+			(await this.app.vault.adapter.exists('.git'))
+		);
+	}
+
+	/** Whether the core Obsidian Sync plugin is switched on. */
+	isSyncOn(): boolean {
+		return this.app.internalPlugins.plugins.sync?.enabled === true;
+	}
+
+	/**
+	 * The default visibility of each ribbon icon, used until the user has set
+	 * a toggle: the Git icon needs a Git repository, the Sync icon needs
+	 * Obsidian Sync, and File Recovery is a core plugin that is always there.
+	 */
+	async defaultRibbonState(): Promise<Record<RibbonKey, boolean>> {
+		return {
+			ribbonGit: await this.isGitRepo(),
+			ribbonSync: this.isSyncOn(),
+			ribbonRecovery: true,
+		};
+	}
 
 	openGitDiffModal(file: TFile): void {
 		if (this.app.plugins.plugins['obsidian-git']) {

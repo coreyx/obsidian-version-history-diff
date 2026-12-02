@@ -34,6 +34,8 @@ declare module 'obsidian' {
 		plugins: {
 			plugins: {
 				'obsidian-git': {
+					/** Set by Obsidian Git once it has found a repository. */
+					gitReady?: boolean;
 					gitManager: {
 						show(
 							commitHash: string,
