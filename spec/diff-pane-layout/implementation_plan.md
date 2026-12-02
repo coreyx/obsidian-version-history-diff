@@ -29,7 +29,7 @@ None at this time. Resolved with the user: fix the default widths and add resize
 ### Sizing logic
 
 #### [NEW] `src/pane_sizing.ts`
-- [ ] **TASK-1:** Add pure functions `clampFractions(left, right)` (each list between 10% and 40%, and together at most 70% so the diff pane keeps at least 30%), `fractionFromDrag(startFraction, deltaPx, totalPx, side)` and `DEFAULT_PANE_FRACTION = 0.2`, with a doc comment explaining the limits.
+- [x] **TASK-1:** Add pure functions `clampFractions(left, right)` (each list between 10% and 40%, and together at most 70% so the diff pane keeps at least 30%), `fractionFromDrag(startFraction, deltaPx, totalPx, side)` and `DEFAULT_PANE_FRACTION = 0.2`, with a doc comment explaining the limits.
 
 ### Settings
 
