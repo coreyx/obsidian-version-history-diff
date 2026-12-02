@@ -68,6 +68,21 @@ export function clampFractions(left: number, right: number): PaneFractions {
 }
 
 /**
+ * Limits a list's fraction so that, together with the other list, the diff
+ * pane keeps its minimum share. Used while dragging so the list under the
+ * pointer stops at the limit instead of squeezing the other list.
+ *
+ * @param fraction - the dragged list's requested fraction
+ * @param otherFraction - the other list's current fraction
+ */
+export function capForPair(fraction: number, otherFraction: number): number {
+	return Math.max(
+		MIN_PANE_FRACTION,
+		Math.min(fraction, MAX_COMBINED_FRACTION - otherFraction)
+	);
+}
+
+/**
  * Works out a list's new fraction while its divider is dragged.
  *
  * @param startFraction - the list's fraction when the drag began
