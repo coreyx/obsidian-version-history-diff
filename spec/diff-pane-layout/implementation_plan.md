@@ -34,7 +34,7 @@ None at this time. Resolved with the user: fix the default widths and add resize
 ### Settings
 
 #### [MODIFY] `src/interfaces.ts`, `src/main.ts`
-- [ ] **TASK-2:** Add `leftPaneFraction` and `rightPaneFraction` (numbers) to `OpenSyncHistorySettings` and to `DEFAULT_SETTINGS` in `src/main.ts` with the default fraction; `loadSettings` already merges defaults, and the loaded values are passed through `clampFractions` so a hand-edited `data.json` can't break the layout.
+- [x] **TASK-2:** Add `leftPaneFraction` and `rightPaneFraction` (numbers) to `OpenSyncHistorySettings` and to `DEFAULT_SETTINGS` in `src/main.ts` with the default fraction; `loadSettings` already merges defaults, and the loaded values are passed through `clampFractions` so a hand-edited `data.json` can't break the layout.
 
 ### Views
 

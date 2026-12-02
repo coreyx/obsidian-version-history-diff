@@ -5,6 +5,7 @@ import DiffUtils from './diff_utils';
 import SyncDiffView from './diff_view';
 import RecoveryDiffView from './recovery_diff_view';
 import GitDiffView from './git_diff_view';
+import { clampFractions, DEFAULT_PANE_FRACTION } from './pane_sizing';
 
 const DEFAULT_SETTINGS: OpenSyncHistorySettings = {
 	//context: '3',
@@ -12,6 +13,8 @@ const DEFAULT_SETTINGS: OpenSyncHistorySettings = {
 	matchWordsThreshold: 0.25,
 	colorBlind: false,
 	outputFormat: 'line-by-line',
+	leftPaneFraction: DEFAULT_PANE_FRACTION,
+	rightPaneFraction: DEFAULT_PANE_FRACTION,
 };
 
 export default class OpenSyncHistoryPlugin extends Plugin {
@@ -126,6 +129,13 @@ export default class OpenSyncHistoryPlugin extends Plugin {
 			DEFAULT_SETTINGS,
 			await this.loadData()
 		);
+		// data.json can be edited by hand; keep the layout within its limits
+		const { left, right } = clampFractions(
+			this.settings.leftPaneFraction,
+			this.settings.rightPaneFraction
+		);
+		this.settings.leftPaneFraction = left;
+		this.settings.rightPaneFraction = right;
 	}
 
 	async saveSettings() {

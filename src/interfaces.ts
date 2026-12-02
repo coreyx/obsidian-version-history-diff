@@ -4,6 +4,10 @@ export interface OpenSyncHistorySettings {
 	matchWordsThreshold: number;
 	colorBlind: boolean;
 	outputFormat: 'line-by-line' | 'side-by-side';
+	/** Share (0-1) of the diff modal's width taken by the left version list. */
+	leftPaneFraction: number;
+	/** Share (0-1) of the diff modal's width taken by the right version list. */
+	rightPaneFraction: number;
 }
 
 declare module 'obsidian' {

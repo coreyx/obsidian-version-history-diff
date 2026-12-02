@@ -14,7 +14,7 @@ const OBSIDIAN_STUB = `
 		addCommand(c) { this.commands.push(c); return c; }
 		addRibbonIcon(icon, title, cb) { this.ribbon.push({ icon, title, cb }); return {}; }
 		addSettingTab() {}
-		async loadData() { return {}; }
+		async loadData() { return globalThis.__data || {}; }
 		async saveData() {}
 	}
 	export class Notice { constructor(msg) { notices.push(msg); } }
@@ -99,6 +99,15 @@ function check(name, ok) {
 
 	check('5. existing three commands still registered with prefix',
 		p.commands.length === 3 && p.commands.every((c) => c.name.startsWith('Version history diff: ')));
+
+	// pane-fraction settings: defaults, and hand-edited values are clamped on load
+	check('6a. pane fractions default to 0.2',
+		p.settings.leftPaneFraction === 0.2 && p.settings.rightPaneFraction === 0.2);
+	globalThis.__data = { leftPaneFraction: 9, rightPaneFraction: 'x' };
+	p = await load({ activeFile: null, hasGit: true });
+	check('6b. out-of-range or invalid saved fractions are clamped on load',
+		p.settings.leftPaneFraction === 0.4 && p.settings.rightPaneFraction === 0.2);
+	globalThis.__data = undefined;
 
 	console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 	process.exit(failures ? 1 : 0);
