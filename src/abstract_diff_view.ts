@@ -4,6 +4,7 @@ import { App, Modal, sanitizeHTMLToDom, TFile } from 'obsidian';
 import FileModal from './file_modal';
 import type { vItem } from './interfaces';
 import type OpenSyncHistoryPlugin from './main';
+import type { PaneSide } from './pane_sizing';
 
 export default abstract class DiffView extends Modal {
 	plugin: OpenSyncHistoryPlugin;
@@ -140,8 +141,40 @@ export default abstract class DiffView extends Modal {
 
 		// add history lists and diff to DOM
 		this.contentEl.appendChild(this.leftHistory[0]);
+		this.contentEl.appendChild(this.makeDivider('left'));
 		this.contentEl.appendChild(this.syncHistoryContentContainer);
+		this.contentEl.appendChild(this.makeDivider('right'));
 		this.contentEl.appendChild(this.rightHistory[0]);
+		this.applyFractions();
+	}
+
+	/**
+	 * Creates the draggable divider that sits next to one of the version
+	 * lists. It is an ARIA separator so it can be focused and operated from the
+	 * keyboard as well as the pointer.
+	 *
+	 * @param side - which list this divider resizes
+	 */
+	private makeDivider(side: PaneSide): HTMLElement {
+		return createDiv({
+			cls: ['diff-pane-divider', 'diff-pane-divider-' + side],
+			attr: {
+				role: 'separator',
+				'aria-orientation': 'vertical',
+				'aria-label': `Resize the ${side} version list`,
+				tabindex: '0',
+			},
+		});
+	}
+
+	/**
+	 * Sizes the two version lists from the saved fractions. The diff pane is
+	 * not set explicitly: it grows to fill what the lists leave over.
+	 */
+	protected applyFractions(): void {
+		const { leftPaneFraction, rightPaneFraction } = this.plugin.settings;
+		this.leftHistory[0].style.flex = `0 0 ${leftPaneFraction * 100}%`;
+		this.rightHistory[0].style.flex = `0 0 ${rightPaneFraction * 100}%`;
 	}
 
 	public makeMoreGeneralHtml(): void {
