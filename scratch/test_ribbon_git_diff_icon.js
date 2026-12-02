@@ -32,6 +32,7 @@ const OBSIDIAN_STUB = `
 	export const setTooltip = () => {};
 	export class TFile {}
 	export class App {}
+	export const Platform = { isMobile: false };
 `;
 
 const stubPlugin = {
