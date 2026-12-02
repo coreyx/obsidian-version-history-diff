@@ -41,7 +41,7 @@ None at this time. Resolved with the user: fix the default widths and add resize
 #### [MODIFY] `src/abstract_diff_view.ts`
 - [x] **TASK-3:** In the code that appends the three panes to `contentEl`, insert two divider elements (`div.diff-pane-divider`, `role="separator"`, `aria-orientation="vertical"`, `tabindex="0"`) between the left list and the diff pane and between the diff pane and the right list; apply the stored fractions to the list containers as inline `flex: 0 0 <n>%`.
 - [x] **TASK-4:** Wire the dividers: pointer drag (pointer capture, guarded so a missing capture doesn't throw) updates the fraction live through `fractionFromDrag`/`clampFractions`; ArrowLeft/ArrowRight move it by 2%; double-click resets both fractions. Save through `plugin.saveSettings()` on drag end, key release and reset only, not on every move.
-- [ ] **TASK-5:** Skip creating the dividers when `Platform.isMobile`.
+- [x] **TASK-5:** Skip creating the dividers when `Platform.isMobile`.
 
 ### Styles
 

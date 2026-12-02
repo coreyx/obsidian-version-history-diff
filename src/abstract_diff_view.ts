@@ -1,6 +1,6 @@
 import { createTwoFilesPatch } from 'diff';
 import { Diff2HtmlConfig, html } from 'diff2html';
-import { App, Modal, sanitizeHTMLToDom, TFile } from 'obsidian';
+import { App, Modal, Platform, sanitizeHTMLToDom, TFile } from 'obsidian';
 import FileModal from './file_modal';
 import type { vItem } from './interfaces';
 import type OpenSyncHistoryPlugin from './main';
@@ -152,11 +152,18 @@ export default abstract class DiffView extends Modal {
 
 		// add history lists and diff to DOM
 		this.contentEl.appendChild(this.leftHistory[0]);
-		this.contentEl.appendChild(this.makeDivider('left'));
+		if (!Platform.isMobile) {
+			this.contentEl.appendChild(this.makeDivider('left'));
+		}
 		this.contentEl.appendChild(this.syncHistoryContentContainer);
-		this.contentEl.appendChild(this.makeDivider('right'));
+		if (!Platform.isMobile) {
+			this.contentEl.appendChild(this.makeDivider('right'));
+		}
 		this.contentEl.appendChild(this.rightHistory[0]);
-		this.applyFractions();
+		// the mobile layout stacks the panes and sizes them in CSS instead
+		if (!Platform.isMobile) {
+			this.applyFractions();
+		}
 	}
 
 	/**
