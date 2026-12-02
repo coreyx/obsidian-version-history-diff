@@ -95,6 +95,22 @@ export default class OpenSyncHistoryPlugin extends Plugin {
 		this.addCommand(this.returnGitDiffCommand());
 		// }
 
+		// Ribbon shortcut for the Git diff command. Unlike the command palette,
+		// a ribbon icon can't be hidden when unavailable, so tell the user why
+		// nothing happened when there's no active file.
+		this.addRibbonIcon(
+			'git-compare',
+			'Show Git Diff view for active file',
+			() => {
+				const file = this.app.workspace.getActiveFile();
+				if (file) {
+					this.openGitDiffModal(file);
+				} else {
+					new Notice('No active file to show a Git diff for');
+				}
+			}
+		);
+
 		await this.loadSettings();
 
 		this.addSettingTab(new OpenSyncHistorySettingTab(this.app, this));
