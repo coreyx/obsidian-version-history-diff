@@ -18,6 +18,7 @@ It can
 7. you can overwrite the file with this version as well. 
 8. There is a colour-blind mode
 9. And you can switch between `line-by-line` and `side-by-side` view in the settings. The latter is only recommended on bigger screens.
+10. There is a ribbon icon that opens the Git diff view for the active file.
 
 The reason for showing you the note before you revert to this state is that the diffs can be misleading.
 
