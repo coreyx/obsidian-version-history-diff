@@ -213,12 +213,25 @@ export default class OpenSyncHistoryPlugin extends Plugin {
 
 		await this.loadSettings();
 		await this.updateRibbonIcons();
+		// Obsidian Git and Sync can finish starting, or be switched on, after
+		// this plugin loads and there is no event for that, so look again once
+		// the workspace is ready and whenever the user moves between notes.
+		this.app.workspace.onLayoutReady(() => this.updateRibbonIcons());
+		this.registerEvent(
+			this.app.workspace.on('active-leaf-change', () =>
+				this.updateRibbonIcons()
+			)
+		);
 
 		this.addSettingTab(new OpenSyncHistorySettingTab(this.app, this));
 	}
 
 	onunload() {
 		console.log('unloading Version History Diff plugin');
+		for (const el of Object.values(this.ribbonEls)) {
+			el.remove();
+		}
+		this.ribbonEls = {};
 	}
 
 	async loadSettings() {

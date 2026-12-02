@@ -181,6 +181,21 @@ async function bundle(entry) {
 			opened.length === 0 && notices[0] === `No active file to show a ${label} diff for`);
 	}
 
+	// --- TASK-4: re-evaluating when the workspace is ready or the leaf changes
+	p = await load();
+	check('4a. onLayoutReady and active-leaf-change handlers are registered',
+		typeof p.layoutReadyFn === 'function' && p.events.length === 1 && p.events[0].name === 'active-leaf-change');
+	p.app.internalPlugins.plugins.sync.enabled = true;
+	await p.leafFn();
+	check('4b. turning Sync on is picked up on the next active-leaf-change',
+		JSON.stringify(live(p)) === JSON.stringify(['history', 'refresh-cw']));
+	p.app.internalPlugins.plugins.sync.enabled = false;
+	await p.layoutReadyFn();
+	check('4c. turning Sync off is picked up when the layout is ready',
+		JSON.stringify(live(p)) === JSON.stringify(['history']));
+	p.onunload();
+	check('4d. onunload removes the icons', live(p).length === 0);
+
 	globalThis.__data = undefined;
 	process.exit(failures ? 1 : 0);
 })();

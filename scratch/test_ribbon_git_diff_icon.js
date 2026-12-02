@@ -13,6 +13,7 @@ const OBSIDIAN_STUB = `
 		constructor(app) { this.app = app; this.ribbon = []; this.commands = []; }
 		addCommand(c) { this.commands.push(c); return c; }
 		addRibbonIcon(icon, title, cb) { this.ribbon.push({ icon, title, cb }); return { remove() {} }; }
+		registerEvent() {}
 		addSettingTab() {}
 		async loadData() { return globalThis.__data || {}; }
 		async saveData() {}
@@ -69,7 +70,11 @@ function check(name, ok) {
 	/** Builds a loaded plugin instance with a configurable fake app. */
 	async function load({ activeFile, hasGit }) {
 		const p = new Plugin({
-			workspace: { getActiveFile: () => activeFile },
+			workspace: {
+				getActiveFile: () => activeFile,
+				onLayoutReady: () => {},
+				on: (name) => ({ name }),
+			},
 			plugins: { plugins: hasGit ? { 'obsidian-git': {} } : {} },
 			internalPlugins: { plugins: { sync: { instance: {} } } },
 			vault: { adapter: { exists: async () => false } },
