@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.0](https://github.com/coreyx/obsidian-version-history-diff/compare/2.4.0...2.5.0) (2026-12-02)
+
+
+### Features
+
+* add defaults for which ribbon icons show ([6341ce8](https://github.com/coreyx/obsidian-version-history-diff/commit/6341ce8e80c37d25d1fcc49bdc054ee150f12865))
+* add dividers and saved widths to the diff view ([3682ee0](https://github.com/coreyx/obsidian-version-history-diff/commit/3682ee0b30600c24d2f4a5ee2fbda6b293560997))
+* add pane sizing limits for the diff modals ([a8ef555](https://github.com/coreyx/obsidian-version-history-diff/commit/a8ef5552f5212354793901e0d944a537aeb7d3fb))
+* add settings for the three ribbon icons ([c702f5b](https://github.com/coreyx/obsidian-version-history-diff/commit/c702f5b7285b28737da20d1ca1ba1d004a9f067a))
+* add settings toggles for the ribbon icons ([799fd03](https://github.com/coreyx/obsidian-version-history-diff/commit/799fd03a5a05ea56725a8e02e131d0a724f49bc0))
+* leave the diff pane dividers out on mobile ([968b035](https://github.com/coreyx/obsidian-version-history-diff/commit/968b0350f907b1b8a8cac9977e2460967877aeef))
+* make the diff pane dividers draggable ([b8d897d](https://github.com/coreyx/obsidian-version-history-diff/commit/b8d897df81fbaab58cf0b74bf41110aa8743e105))
+* refresh ribbon icons when the workspace changes ([920442a](https://github.com/coreyx/obsidian-version-history-diff/commit/920442abe9f37c34f292355581f4cb06e74b394a))
+* show ribbon icons for all three diff views ([224cfbf](https://github.com/coreyx/obsidian-version-history-diff/commit/224cfbf0e2551315284f12c372952419eb69ae8a))
+* store and clamp diff pane widths in settings ([de79ae4](https://github.com/coreyx/obsidian-version-history-diff/commit/de79ae41b7e093f04483668c1f3e4093d5128695))
+* style the diff pane dividers ([ff78636](https://github.com/coreyx/obsidian-version-history-diff/commit/ff7863697e9762f4b46a73b692a9ccacaef6d57d))
+
+
+### Bug Fixes
+
+* size diff view lists by share, not by content ([cb79e4a](https://github.com/coreyx/obsidian-version-history-diff/commit/cb79e4aacca42e7bcf2d475e4e4f820d9fec0e1b))
+* treat Sync as on only when the vault is connected ([be4decc](https://github.com/coreyx/obsidian-version-history-diff/commit/be4decc63c83395cda655628410a84c141e26a68))
+
 ## [2.4.0](https://github.com/coreyx/obsidian-version-history-diff/compare/2.3.11...2.4.0) (2026-12-02)
 
 
