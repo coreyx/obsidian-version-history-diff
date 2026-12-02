@@ -30,7 +30,7 @@ Adds ribbon icons for the Sync and File Recovery diff commands next to the exist
 ### Settings
 
 #### [MODIFY] `src/interfaces.ts`, `src/main.ts`
-- [ ] **TASK-1:** Add `ribbonGit`, `ribbonSync` and `ribbonRecovery` (each `boolean | null`) to `OpenSyncHistorySettings` and to `DEFAULT_SETTINGS`, all `null`.
+- [x] **TASK-1:** Add `ribbonGit`, `ribbonSync` and `ribbonRecovery` (each `boolean | null`) to `OpenSyncHistorySettings` and to `DEFAULT_SETTINGS`, all `null`.
 
 ### Ribbon management
 

@@ -109,6 +109,9 @@ function check(name, ok) {
 	check('6b. out-of-range or invalid saved fractions are clamped on load',
 		p.settings.leftPaneFraction === 0.4 && p.settings.rightPaneFraction === 0.2);
 	globalThis.__data = undefined;
+	p = await load({ activeFile: null, hasGit: true });
+	check('7. ribbon visibility settings default to null (follow the default rule)',
+		p.settings.ribbonGit === null && p.settings.ribbonSync === null && p.settings.ribbonRecovery === null);
 
 	console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 	process.exit(failures ? 1 : 0);

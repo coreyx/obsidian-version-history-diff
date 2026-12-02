@@ -15,6 +15,9 @@ const DEFAULT_SETTINGS: OpenSyncHistorySettings = {
 	outputFormat: 'line-by-line',
 	leftPaneFraction: DEFAULT_PANE_FRACTION,
 	rightPaneFraction: DEFAULT_PANE_FRACTION,
+	ribbonGit: null,
+	ribbonSync: null,
+	ribbonRecovery: null,
 };
 
 export default class OpenSyncHistoryPlugin extends Plugin {

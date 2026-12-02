@@ -8,6 +8,14 @@ export interface OpenSyncHistorySettings {
 	leftPaneFraction: number;
 	/** Share (0-1) of the diff modal's width taken by the right version list. */
 	rightPaneFraction: number;
+	/**
+	 * Whether to show each ribbon icon. null means the user hasn't chosen, and
+	 * the icon follows its default rule (see main.ts); true or false is the
+	 * user's choice and always wins.
+	 */
+	ribbonGit: boolean | null;
+	ribbonSync: boolean | null;
+	ribbonRecovery: boolean | null;
 }
 
 declare module 'obsidian' {
