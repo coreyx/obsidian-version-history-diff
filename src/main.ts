@@ -63,9 +63,14 @@ export default class OpenSyncHistoryPlugin extends Plugin {
 		);
 	}
 
-	/** Whether the core Obsidian Sync plugin is switched on. */
+	/**
+	 * Whether this vault uses Obsidian Sync. The core Sync plugin is enabled
+	 * in every new vault whether or not anyone has an account, so being
+	 * enabled isn't enough: the vault must also be connected to a remote vault.
+	 */
 	isSyncOn(): boolean {
-		return this.app.internalPlugins.plugins.sync?.enabled === true;
+		const sync = this.app.internalPlugins.plugins.sync;
+		return sync?.enabled === true && !!sync.instance?.vaultId;
 	}
 
 	/**

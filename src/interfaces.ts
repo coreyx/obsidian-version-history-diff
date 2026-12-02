@@ -59,6 +59,8 @@ declare module 'obsidian' {
 }
 
 export interface syncInstance {
+	/** ID of the remote vault this vault syncs to; null until it is connected. */
+	vaultId?: string | null;
 	getHistory(
 		path: string,
 		// use the UID of the last element in the array to get the next 30 versions

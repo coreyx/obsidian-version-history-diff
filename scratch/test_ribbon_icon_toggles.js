@@ -94,7 +94,7 @@ async function bundle(entry) {
 	const activeFile = { path: 'note.md', basename: 'note' };
 
 	/** Builds a loaded plugin with a configurable fake app and saved data. */
-	async function load({ git = false, gitDir = false, gitReady, sync = false, data, file = activeFile } = {}) {
+	async function load({ git = false, gitDir = false, gitReady, sync = false, syncConnected = sync, data, file = activeFile } = {}) {
 		globalThis.__data = data;
 		const gitPlugin = git ? { gitReady } : undefined;
 		const p = new Plugin({
@@ -104,7 +104,7 @@ async function bundle(entry) {
 				on: (name, fn) => { p.leafFn = fn; return { name, fn }; },
 			},
 			plugins: { plugins: git ? { 'obsidian-git': gitPlugin } : {} },
-			internalPlugins: { plugins: { sync: { enabled: sync, instance: {} } } },
+			internalPlugins: { plugins: { sync: { enabled: sync, instance: { vaultId: syncConnected ? 'remote-vault' : null } } } },
 			vault: { adapter: { exists: async (f) => gitDir && f === '.git' } },
 		});
 		await p.onload();
@@ -126,6 +126,8 @@ async function bundle(entry) {
 	check('2e. a .git folder without Obsidian Git: not a Git repo', (await p.isGitRepo()) === false);
 	p = await load({ sync: true });
 	check('2f. isSyncOn follows the Sync plugin', p.isSyncOn() === true && (await load()).isSyncOn() === false);
+	p = await load({ sync: true, syncConnected: false });
+	check('2f2. Sync plugin enabled but vault not connected: not "on" (the core plugin is on in every new vault)', p.isSyncOn() === false);
 	const d = await (await load({ git: true, gitReady: true, sync: true })).defaultRibbonState();
 	const d0 = await (await load()).defaultRibbonState();
 	check('2g. default rule: Git/Sync follow the environment, Recovery always on',
@@ -186,10 +188,11 @@ async function bundle(entry) {
 	check('4a. onLayoutReady and active-leaf-change handlers are registered',
 		typeof p.layoutReadyFn === 'function' && p.events.length === 1 && p.events[0].name === 'active-leaf-change');
 	p.app.internalPlugins.plugins.sync.enabled = true;
+	p.app.internalPlugins.plugins.sync.instance.vaultId = 'remote-vault';
 	await p.leafFn();
 	check('4b. turning Sync on is picked up on the next active-leaf-change',
 		JSON.stringify(live(p)) === JSON.stringify(['history', 'refresh-cw']));
-	p.app.internalPlugins.plugins.sync.enabled = false;
+	p.app.internalPlugins.plugins.sync.instance.vaultId = null;
 	await p.layoutReadyFn();
 	check('4c. turning Sync off is picked up when the layout is ready',
 		JSON.stringify(live(p)) === JSON.stringify(['history']));
@@ -231,6 +234,7 @@ async function bundle(entry) {
 	check('5g. a saved false overrides the default-on rule in the tab', t.rec.toggle.value === false);
 	p = await load();
 	p.app.internalPlugins.plugins.sync.enabled = true;
+	p.app.internalPlugins.plugins.sync.instance.vaultId = 'remote-vault';
 	t = await openTab(p);
 	await tick();
 	check('5h. opening the tab refreshes the icons, so Sync turned on since the last check shows',
