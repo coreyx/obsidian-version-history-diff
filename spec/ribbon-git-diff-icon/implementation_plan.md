@@ -31,7 +31,7 @@ None at this time. Resolved with the user: the icon is `git-compare`; the toolti
 ### Verification
 
 #### [NEW] `scratch/test_ribbon_git_diff_icon.js`
-- [ ] **TASK-2:** Add the regression script described under Verification Plan, and run it. It needs `npm install` first, since `node_modules` is not present in this checkout.
+- [x] **TASK-2:** Add the regression script described under Verification Plan, and run it. It needs `npm install` first, since `node_modules` is not present in this checkout.
 
 #### [MODIFY] `src/main.ts`
 - [ ] **TASK-3:** Run `npm run build` and `npm run lint` and confirm both pass with the TASK-1 change, then carry out the manual steps below in a running Obsidian (see the `obsidian-plugin-testing` skill).
