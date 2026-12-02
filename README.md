@@ -18,7 +18,8 @@ It can
 7. you can overwrite the file with this version as well. 
 8. There is a colour-blind mode
 9. And you can switch between `line-by-line` and `side-by-side` view in the settings. The latter is only recommended on bigger screens.
-10. There is a ribbon icon that opens the Git diff view for the active file.
+10. There are ribbon icons that open the Git, Sync and File Recovery diff views for the active file. Each can be switched on or off in the settings. Until you change a toggle, the Git icon shows when Obsidian Git is enabled and the vault is a Git repository, the Sync icon shows when the vault is connected to Obsidian Sync, and the File Recovery icon always shows.
+11. You can drag the dividers between the version lists and the diff to resize them (arrow keys work too, and a double-click resets them).
 
 The reason for showing you the note before you revert to this state is that the diffs can be misleading.
 
