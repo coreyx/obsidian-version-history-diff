@@ -36,6 +36,19 @@ The reason for showing you the note before you revert to this state is that the 
 
 ![Git Diff light mode colourblind mode addition](https://raw.githubusercontent.com/kometenstaub/obsidian-version-history-diff/main/demo/git-diff-colorblind-light.png)
 
+## Install with BRAT
+
+This fork is not in the Obsidian community plugin directory. You can install and auto-update it with [BRAT](https://github.com/TfTHacker/obsidian42-brat) (Beta Reviewers Auto-update Tester):
+
+1. Install and enable **BRAT** from Settings → Community plugins → Browse.
+2. Open the command palette and run **BRAT: Plugins: Add a beta plugin for testing**.
+3. Paste the repository URL `https://github.com/coreyx/obsidian-version-history-diff` and confirm. Leave the version on the latest release.
+4. Enable **Version History Diff** under Settings → Community plugins.
+
+BRAT checks for new releases on startup and updates the plugin for you.
+
+If you already have the original plugin installed from the community directory, uninstall it first: both use the same plugin id, so BRAT would overwrite it.
+
 ## Usage
 
 There are two columns. The chosen version on the right side should be newer than the one on the left side for the diffs to make sense.
