@@ -46,7 +46,7 @@ None at this time. Resolved with the user: fix the default widths and add resize
 ### Styles
 
 #### [MODIFY] `src/styles.scss`
-- [ ] **TASK-6:** In `.diff .sync-history-list-container`, replace the content-sized sizing with a fixed `flex-grow: 0; flex-shrink: 0` and `min-width: 0` (the width itself comes from the inline `flex-basis` of TASK-3), use `overflow-x: hidden; overflow-y: auto`, and add `overflow-wrap: anywhere` to `.sync-history-list-item-header` so long messages, refs and names wrap. Give `.sync-history-content-container` `min-width: 0`.
+- [x] **TASK-6:** In `.diff .sync-history-list-container`, replace the content-sized sizing with a fixed `flex-grow: 0; flex-shrink: 0` and `min-width: 0` (the width itself comes from the inline `flex-basis` of TASK-3), use `overflow-x: hidden; overflow-y: auto`, and add `overflow-wrap: anywhere` to `.sync-history-list-item-header` so long messages, refs and names wrap. Give `.sync-history-content-container` `min-width: 0`.
 - [ ] **TASK-7:** Style `.diff-pane-divider`: a narrow (about 6px) column with `cursor: col-resize`, a visible hover/focus/active state using `--background-modifier-border-hover` and `--interactive-accent`, and `touch-action: none`; hide it under `.is-mobile`.
 
 ## Verification Plan

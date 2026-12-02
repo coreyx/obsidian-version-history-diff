@@ -472,6 +472,31 @@ mode from @SlRvb, which fall under the same license (MIT license, @kometenstaub 
 	}
 }
 
+/*
+ * Desktop pane sizing. The version lists get their width from an inline
+ * flex-basis set by the view (a saved share of the modal), not from their
+ * content: sized by content, long commit messages made the lists grow and
+ * squeezed the diff pane down to its padding. Mobile keeps its own stacked
+ * layout from the rules above.
+ */
+body:not(.is-mobile) .diff {
+	.sync-history-list-container {
+		flex-grow: 0;
+		flex-shrink: 0;
+		min-width: 0;
+		overflow-x: hidden;
+		overflow-y: auto;
+
+		.sync-history-list-item-header {
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.sync-history-content-container {
+		min-width: 0;
+	}
+}
+
 /* CSS settings needed for modal */
 
 .modal.mod-sync-history.diff {
