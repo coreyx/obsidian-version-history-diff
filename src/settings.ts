@@ -1,5 +1,12 @@
-import { App, Notice, PluginSettingTab, Setting } from 'obsidian';
+import {
+	App,
+	Notice,
+	PluginSettingTab,
+	Setting,
+	ToggleComponent,
+} from 'obsidian';
 import type OpenSyncHistoryPlugin from './main';
+import type { RibbonKey } from './main';
 
 export default class OpenSyncHistorySettingTab extends PluginSettingTab {
 	plugin: OpenSyncHistoryPlugin;
@@ -100,5 +107,64 @@ export default class OpenSyncHistorySettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+
+		this.displayRibbonSettings(containerEl);
+	}
+
+	/**
+	 * Adds the toggles for the three ribbon icons. Each shows whether its icon
+	 * is currently visible, which until the user flips it is decided by a
+	 * default rule that can only be worked out asynchronously (it looks for a
+	 * .git folder), so the toggles are created first and set afterwards.
+	 */
+	private displayRibbonSettings(containerEl: HTMLElement): void {
+		new Setting(containerEl).setName('Ribbon icons').setHeading();
+
+		const rows: {
+			key: RibbonKey;
+			name: string;
+			desc: string;
+			toggle?: ToggleComponent;
+		}[] = [
+			{
+				key: 'ribbonGit',
+				name: 'Git diff',
+				desc: 'Show a ribbon icon that opens the Git diff view. On by default when Obsidian Git is enabled and this vault is a Git repository.',
+			},
+			{
+				key: 'ribbonSync',
+				name: 'Sync diff',
+				desc: 'Show a ribbon icon that opens the Sync diff view. On by default when Obsidian Sync is on.',
+			},
+			{
+				key: 'ribbonRecovery',
+				name: 'File Recovery diff',
+				desc: 'Show a ribbon icon that opens the File Recovery diff view. On by default.',
+			},
+		];
+		for (const row of rows) {
+			new Setting(containerEl)
+				.setName(row.name)
+				.setDesc(row.desc)
+				.addToggle((toggle) => {
+					row.toggle = toggle;
+					toggle.onChange(async (state) => {
+						this.plugin.settings[row.key] = state;
+						await this.plugin.saveSettings();
+						await this.plugin.updateRibbonIcons();
+					});
+				});
+		}
+
+		// show what is really visible now, and bring the icons up to date in
+		// case Obsidian Git or Sync changed since the last check
+		this.plugin.defaultRibbonState().then((defaults) => {
+			for (const row of rows) {
+				row.toggle?.setValue(
+					this.plugin.settings[row.key] ?? defaults[row.key]
+				);
+			}
+		});
+		this.plugin.updateRibbonIcons();
 	}
 }

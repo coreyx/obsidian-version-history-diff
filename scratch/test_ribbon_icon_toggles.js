@@ -196,6 +196,53 @@ async function bundle(entry) {
 	p.onunload();
 	check('4d. onunload removes the icons', live(p).length === 0);
 
+	// --- TASK-5: settings tab toggles
+	const anyEl = () => new Proxy(function () {}, { get: () => anyEl(), apply: () => anyEl() });
+	globalThis.__container = anyEl();
+	const tick = () => new Promise((r) => setTimeout(r, 20));
+	/** Opens the settings tab for a plugin and returns its three ribbon toggles. */
+	async function openTab(pl) {
+		globalThis.__settings = [];
+		new Settings(pl.app, pl).display();
+		await tick();
+		const byName = (n) => globalThis.__settings.find((s) => s.name === n);
+		return { git: byName('Git diff'), sync: byName('Sync diff'), rec: byName('File Recovery diff'),
+			heading: globalThis.__settings.find((s) => s.name === 'Ribbon icons') };
+	}
+	p = await load({ git: true, gitReady: true });
+	let t = await openTab(p);
+	check('5a. a "Ribbon icons" heading and the three toggles are shown',
+		t.heading && t.heading.heading && t.git && t.sync && t.rec);
+	check('5b. toggles show the effective state: Git on, Sync off, File Recovery on',
+		t.git.toggle.value === true && t.sync.toggle.value === false && t.rec.toggle.value === true);
+	check('5c. each description states its default rule',
+		/Git repository/.test(t.git.desc) && /Obsidian Sync is on/.test(t.sync.desc) && /On by default\./.test(t.rec.desc));
+	await t.sync.toggle.fn(true);
+	check('5d. switching Sync on stores true, saves, and shows the icon at once',
+		p.settings.ribbonSync === true && p.saved.at(-1).ribbonSync === true && live(p).includes('refresh-cw'));
+	await t.git.toggle.fn(false);
+	check('5e. switching Git off stores false, saves, and removes the icon at once',
+		p.settings.ribbonGit === false && p.saved.at(-1).ribbonGit === false && !live(p).includes('git-compare'));
+	t = await openTab(p);
+	check('5f. reopening the tab shows the saved choices',
+		t.git.toggle.value === false && t.sync.toggle.value === true);
+	p = await load({ data: { ribbonRecovery: false } });
+	t = await openTab(p);
+	check('5g. a saved false overrides the default-on rule in the tab', t.rec.toggle.value === false);
+	p = await load();
+	p.app.internalPlugins.plugins.sync.enabled = true;
+	t = await openTab(p);
+	await tick();
+	check('5h. opening the tab refreshes the icons, so Sync turned on since the last check shows',
+		live(p).includes('refresh-cw') && t.sync.toggle.value === true);
+
+	// --- existing settings are still built alongside the new ones
+	p = await load();
+	await openTab(p);
+	const names = globalThis.__settings.map((x) => x.name);
+	check('6. the existing settings are still shown',
+		['Diff style', 'Output format', 'Match words threshold', 'Colour blindness'].every((n) => names.includes(n)));
+
 	globalThis.__data = undefined;
 	process.exit(failures ? 1 : 0);
 })();

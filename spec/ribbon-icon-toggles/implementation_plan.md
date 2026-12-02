@@ -42,7 +42,7 @@ Adds ribbon icons for the Sync and File Recovery diff commands next to the exist
 ### Settings tab
 
 #### [MODIFY] `src/settings.ts`
-- [ ] **TASK-5:** Add a "Ribbon icons" heading and three toggles ("Git diff", "Sync diff", "File Recovery diff"). Each shows the effective state (`setting ?? default`), has a description stating its default rule, and on change stores the boolean, saves, and calls `updateRibbonIcons()`. Call `updateRibbonIcons()` and refresh the toggle states when the tab is displayed.
+- [x] **TASK-5:** Add a "Ribbon icons" heading and three toggles ("Git diff", "Sync diff", "File Recovery diff"). Each shows the effective state (`setting ?? default`), has a description stating its default rule, and on change stores the boolean, saves, and calls `updateRibbonIcons()`. Call `updateRibbonIcons()` and refresh the toggle states when the tab is displayed.
 
 ## Verification Plan
 
