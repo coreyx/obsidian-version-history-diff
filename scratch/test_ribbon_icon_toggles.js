@@ -131,6 +131,56 @@ async function bundle(entry) {
 	check('2g. default rule: Git/Sync follow the environment, Recovery always on',
 		d.ribbonGit && d.ribbonSync && d.ribbonRecovery && !d0.ribbonGit && !d0.ribbonSync && d0.ribbonRecovery);
 
+	// --- TASK-1: settings default to "follow the default rule"
+	p = await load();
+	check('1. ribbon settings default to null',
+		p.settings.ribbonGit === null && p.settings.ribbonSync === null && p.settings.ribbonRecovery === null);
+
+	// --- TASK-3: icons follow settings, falling back to the default rule
+	p = await load();
+	check('3a. non-Git vault, Sync off, nothing set: only File Recovery shows',
+		JSON.stringify(live(p)) === JSON.stringify(['history']));
+	p = await load({ git: true, gitReady: true, sync: true });
+	check('3b. Git repo and Sync on: all three show, with the right icons and tooltips',
+		JSON.stringify(live(p)) === JSON.stringify(['git-compare', 'history', 'refresh-cw']) &&
+		p.ribbon.find((r) => r.icon === 'refresh-cw').title === 'Show Sync diff view for active file' &&
+		p.ribbon.find((r) => r.icon === 'history').title === 'Show File Recovery diff view for active file');
+	p = await load({ git: true, gitReady: true, data: { ribbonRecovery: false, ribbonGit: false } });
+	check('3c. an explicit false hides an icon whose default is on',
+		JSON.stringify(live(p)) === JSON.stringify([]));
+	p = await load({ data: { ribbonGit: true, ribbonSync: true } });
+	check('3d. an explicit true shows an icon whose default is off',
+		JSON.stringify(live(p)) === JSON.stringify(['git-compare', 'history', 'refresh-cw']));
+	p = await load();
+	await p.updateRibbonIcons(); await p.updateRibbonIcons();
+	check('3e. repeated updates never duplicate an icon', p.ribbon.length === 1);
+	p.settings.ribbonRecovery = false;
+	await p.updateRibbonIcons();
+	check('3f. flipping a setting off removes the icon that was shown',
+		live(p).length === 0 && p.ribbon[0].removed === true);
+	p.settings.ribbonRecovery = true;
+	await p.updateRibbonIcons();
+	check('3g. flipping it back on shows it again (as a new icon)',
+		JSON.stringify(live(p)) === JSON.stringify(['history']) && p.ribbon.length === 2);
+	await Promise.all([p.updateRibbonIcons(), p.updateRibbonIcons(), p.updateRibbonIcons()]);
+	check('3h. concurrent updates do not duplicate icons', live(p).length === 1);
+
+	// click handlers
+	p = await load({ git: true, gitReady: true, sync: true });
+	for (const [icon, view] of [['git-compare', 'GitDiffView'], ['refresh-cw', 'SyncDiffView'], ['history', 'RecoveryDiffView']]) {
+		notices.length = 0; opened.length = 0;
+		p.ribbon.find((r) => r.icon === icon).cb();
+		check(`3i. ${icon} opens ${view} for the active file`,
+			opened.length === 1 && opened[0] === view && notices.length === 0);
+	}
+	p = await load({ git: true, gitReady: true, sync: true, file: null });
+	for (const [icon, label] of [['git-compare', 'Git'], ['refresh-cw', 'Sync'], ['history', 'File Recovery']]) {
+		notices.length = 0; opened.length = 0;
+		p.ribbon.find((r) => r.icon === icon).cb();
+		check(`3j. ${icon} with no active file shows a notice and opens nothing`,
+			opened.length === 0 && notices[0] === `No active file to show a ${label} diff for`);
+	}
+
 	globalThis.__data = undefined;
 	process.exit(failures ? 1 : 0);
 })();

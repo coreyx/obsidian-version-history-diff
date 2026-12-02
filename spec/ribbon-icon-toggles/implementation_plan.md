@@ -36,7 +36,7 @@ Adds ribbon icons for the Sync and File Recovery diff commands next to the exist
 
 #### [MODIFY] `src/main.ts`
 - [x] **TASK-2:** Add `isGitRepo()` (per Open Question 1) and `isSyncOn()` (`this.app.internalPlugins.plugins.sync?.enabled`), and a `defaultRibbonState()` returning the default rule for each of the three icons (Recovery always true).
-- [ ] **TASK-3:** Replace the unconditional `addRibbonIcon` call from the Git icon work with `updateRibbonIcons()`: for each of the three icons compute `setting ?? default`, create the icon with `addRibbonIcon` when it should show and isn't shown, and remove its element when it shouldn't show and is. Keep the created elements in a map so repeated calls never duplicate an icon. Each icon's click handler keeps the existing behavior (active file required, else a notice).
+- [x] **TASK-3:** Replace the unconditional `addRibbonIcon` call from the Git icon work with `updateRibbonIcons()`: for each of the three icons compute `setting ?? default`, create the icon with `addRibbonIcon` when it should show and isn't shown, and remove its element when it shouldn't show and is. Keep the created elements in a map so repeated calls never duplicate an icon. Each icon's click handler keeps the existing behavior (active file required, else a notice).
 - [ ] **TASK-4:** Call `updateRibbonIcons()` from `this.app.workspace.onLayoutReady` and register it on `active-leaf-change` with `registerEvent`; remove the icons in `onunload`.
 
 ### Settings tab

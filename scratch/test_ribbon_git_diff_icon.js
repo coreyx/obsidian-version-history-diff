@@ -12,7 +12,7 @@ const OBSIDIAN_STUB = `
 	export class Plugin {
 		constructor(app) { this.app = app; this.ribbon = []; this.commands = []; }
 		addCommand(c) { this.commands.push(c); return c; }
-		addRibbonIcon(icon, title, cb) { this.ribbon.push({ icon, title, cb }); return {}; }
+		addRibbonIcon(icon, title, cb) { this.ribbon.push({ icon, title, cb }); return { remove() {} }; }
 		addSettingTab() {}
 		async loadData() { return globalThis.__data || {}; }
 		async saveData() {}
@@ -72,29 +72,35 @@ function check(name, ok) {
 			workspace: { getActiveFile: () => activeFile },
 			plugins: { plugins: hasGit ? { 'obsidian-git': {} } : {} },
 			internalPlugins: { plugins: { sync: { instance: {} } } },
+			vault: { adapter: { exists: async () => false } },
 		});
+		// the Git icon only shows by default in a Git repo (see
+		// spec/ribbon-icon-toggles); this script tests the icon itself, so
+		// switch it on explicitly
+		globalThis.__data = Object.assign({ ribbonGit: true }, globalThis.__data);
 		await p.onload();
 		return p;
 	}
 
+	const git = (pl) => pl.ribbon.find((r) => r.icon === 'git-compare');
 	let p = await load({ activeFile: { path: 'note.md' }, hasGit: true });
 	check('1. addRibbonIcon called once with git-compare and short tooltip',
-		p.ribbon.length === 1 && p.ribbon[0].icon === 'git-compare' &&
-		p.ribbon[0].title === 'Show Git Diff view for active file');
+		p.ribbon.filter((r) => r.icon === 'git-compare').length === 1 &&
+		git(p).title === 'Show Git Diff view for active file');
 
 	notices.length = 0; opened.length = 0;
-	p.ribbon[0].cb();
+	git(p).cb();
 	check('2. active file + obsidian-git opens GitDiffView', opened.length === 1 && notices.length === 0);
 
 	p = await load({ activeFile: { path: 'note.md' }, hasGit: false });
 	notices.length = 0; opened.length = 0;
-	p.ribbon[0].cb();
+	git(p).cb();
 	check('3. no obsidian-git shows "Obsidian Git is not enabled"',
 		notices[0] === 'Obsidian Git is not enabled' && opened.length === 0);
 
 	p = await load({ activeFile: null, hasGit: true });
 	notices.length = 0; opened.length = 0;
-	p.ribbon[0].cb();
+	git(p).cb();
 	check('4. no active file shows notice and opens nothing',
 		notices[0] === 'No active file to show a Git diff for' && opened.length === 0);
 
@@ -109,9 +115,6 @@ function check(name, ok) {
 	check('6b. out-of-range or invalid saved fractions are clamped on load',
 		p.settings.leftPaneFraction === 0.4 && p.settings.rightPaneFraction === 0.2);
 	globalThis.__data = undefined;
-	p = await load({ activeFile: null, hasGit: true });
-	check('7. ribbon visibility settings default to null (follow the default rule)',
-		p.settings.ribbonGit === null && p.settings.ribbonSync === null && p.settings.ribbonRecovery === null);
 
 	console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 	process.exit(failures ? 1 : 0);

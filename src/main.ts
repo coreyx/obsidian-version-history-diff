@@ -10,6 +10,15 @@ import { clampFractions, DEFAULT_PANE_FRACTION } from './pane_sizing';
 /** The settings keys that switch the three ribbon icons on and off. */
 export type RibbonKey = 'ribbonGit' | 'ribbonSync' | 'ribbonRecovery';
 
+/** Appearance and behavior of one ribbon icon. */
+interface RibbonIconSpec {
+	icon: string;
+	title: string;
+	/** Names the view in the "no active file" notice. */
+	label: string;
+	open: (file: TFile) => void;
+}
+
 const DEFAULT_SETTINGS: OpenSyncHistorySettings = {
 	//context: '3',
 	diffStyle: 'word',
@@ -27,6 +36,8 @@ export default class OpenSyncHistoryPlugin extends Plugin {
 	//@ts-ignore
 	settings: OpenSyncHistorySettings;
 	diff_utils = new DiffUtils(this, this.app);
+	/** The ribbon icons currently shown, so they can be removed again. */
+	private ribbonEls: Partial<Record<RibbonKey, HTMLElement>> = {};
 
 	addCommand = (command: Command): Command => {
 		const commandName = command.name;
@@ -68,6 +79,67 @@ export default class OpenSyncHistoryPlugin extends Plugin {
 			ribbonSync: this.isSyncOn(),
 			ribbonRecovery: true,
 		};
+	}
+
+	/**
+	 * What each ribbon icon looks like and does. The titles match the command
+	 * names (without the "Version history diff: " prefix) so an icon and its
+	 * command read the same.
+	 */
+	private ribbonSpecs(): Record<RibbonKey, RibbonIconSpec> {
+		return {
+			ribbonGit: {
+				icon: 'git-compare',
+				title: 'Show Git Diff view for active file',
+				label: 'Git',
+				open: (file) => this.openGitDiffModal(file),
+			},
+			ribbonSync: {
+				icon: 'refresh-cw',
+				title: 'Show Sync diff view for active file',
+				label: 'Sync',
+				open: (file) => this.openDiffModal(file),
+			},
+			ribbonRecovery: {
+				icon: 'history',
+				title: 'Show File Recovery diff view for active file',
+				label: 'File Recovery',
+				open: (file) => this.openRecoveryDiffModal(file),
+			},
+		};
+	}
+
+	/**
+	 * Adds or removes each ribbon icon so it matches the user's toggle, or
+	 * the default rule while the toggle is unset. Safe to call at any time
+	 * and from several places: the decisions are applied in one synchronous
+	 * pass against the icons already shown, so an icon is never added twice.
+	 */
+	async updateRibbonIcons(): Promise<void> {
+		const defaults = await this.defaultRibbonState();
+		const specs = this.ribbonSpecs();
+		for (const key of Object.keys(specs) as RibbonKey[]) {
+			const show = this.settings[key] ?? defaults[key];
+			const shown = this.ribbonEls[key];
+			if (show && !shown) {
+				const { icon, title, label, open } = specs[key];
+				// A ribbon icon can't be hidden while unavailable the way a
+				// command can, so say why nothing happened without a file.
+				this.ribbonEls[key] = this.addRibbonIcon(icon, title, () => {
+					const file = this.app.workspace.getActiveFile();
+					if (file) {
+						open(file);
+					} else {
+						new Notice(
+							`No active file to show a ${label} diff for`
+						);
+					}
+				});
+			} else if (!show && shown) {
+				shown.remove();
+				delete this.ribbonEls[key];
+			}
+		}
 	}
 
 	openGitDiffModal(file: TFile): void {
@@ -139,23 +211,8 @@ export default class OpenSyncHistoryPlugin extends Plugin {
 		this.addCommand(this.returnGitDiffCommand());
 		// }
 
-		// Ribbon shortcut for the Git diff command. Unlike the command palette,
-		// a ribbon icon can't be hidden when unavailable, so tell the user why
-		// nothing happened when there's no active file.
-		this.addRibbonIcon(
-			'git-compare',
-			'Show Git Diff view for active file',
-			() => {
-				const file = this.app.workspace.getActiveFile();
-				if (file) {
-					this.openGitDiffModal(file);
-				} else {
-					new Notice('No active file to show a Git diff for');
-				}
-			}
-		);
-
 		await this.loadSettings();
+		await this.updateRibbonIcons();
 
 		this.addSettingTab(new OpenSyncHistorySettingTab(this.app, this));
 	}
